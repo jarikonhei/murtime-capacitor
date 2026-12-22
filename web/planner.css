@@ -1,0 +1,174 @@
+/* Quick task list, shared with the planner. */
+#homeTaskBar{display:flex;align-items:center;gap:6px;height:41px;flex:none}
+#homeTaskBar button{width:36px;height:36px;color:var(--active);border-radius:12px;flex:none}
+#homeTaskBar svg{width:21px}
+#homeList{padding:0 2px;border:0;background:var(--paper);color:var(--ink);font:900 16px Nunito,sans-serif;max-width:60%;height:38px;text-overflow:ellipsis}
+#homeCount{color:var(--muted);font-size:13px;white-space:nowrap}
+#homeAdd{margin-left:auto;background:var(--selected)}
+#homeRows{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.pHint{height:30px;font-size:14px;color:var(--muted);padding-left:9px}
+#planner,#pEditor{color:var(--ink);background:var(--paper);border:none;overscroll-behavior:contain;--card:#fff;--late:#ae492b;--gold:#bd6d00}
+.night :is(#planner,#pEditor){--card:#212e49;--late:#ffaf98;--gold:#ffce73}
+#planner{inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:var(--safe-top) env(safe-area-inset-right) var(--safe-bottom) env(safe-area-inset-left)}
+#planner::backdrop{background:var(--paper)}
+.pWrap{width:min(100%,1000px);margin:0 auto;padding:0 clamp(15px,4vw,38px) 32px}
+.pTop,.pHeading,.pTools,.pBottom,.pMonth,.pShortcuts,.pPair,.pSub{display:flex;align-items:center;gap:10px}
+.pTop{padding:20px 0}
+.pTop h1{font-size:clamp(19px,5vw,28px);letter-spacing:-.6px;margin:0 auto 0 0;font-weight:1000}
+.pTop button,.pHeading button,.pMonth button,.pSub button,#pDelete{background:var(--faint);border-radius:14px;flex:none;height:40px;width:40px}
+#planner button svg,#pEditor button svg{width:20px;height:20px;flex:none}
+#pNewList,#pAdd,#pAddSub{width:auto;gap:5px;color:var(--active);font-weight:900;padding:0 12px;min-height:42px;border-radius:15px}
+#pNewList{background:var(--selected);font-size:14px}
+#pLists{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:2px 0}
+.pTab{border-radius:15px;padding:10px 13px;gap:8px;white-space:nowrap;color:var(--muted);font-weight:850;font-size:15px;background:var(--faint);flex:none;max-width:90%}
+.pTab span,.pHeading h2,.pText>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pTab small{font-weight:900;margin:0 0 0 auto;color:inherit}
+.pTab[aria-pressed=true],#pAdd,#pDays [aria-pressed=true]{background:var(--green);color:#fff}
+.pHeading{padding:22px 0 13px;gap:7px}
+.pHeading h2{margin:0 auto 0 0;letter-spacing:-.6px;font-size:24px}
+#pCalendar{padding:6px 9px 12px;background:var(--selected);border-radius:22px;margin-bottom:14px}
+.pMonth{justify-content:space-between}
+.pMonth button{background:none;color:var(--active)}
+.pPick{position:relative;text-transform:capitalize;color:var(--active);font-weight:900}
+#pDate{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#pDate::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#pDays{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+#pDays button{display:flex;position:relative;flex-direction:column;padding:7px 0 11px;gap:2px;border-radius:14px}
+#pDays small{font-size:12px;color:inherit;margin:0;text-transform:capitalize}
+#pDays b{font-weight:1000;font-size:17px}
+#pDays .pDot:after{content:'';position:absolute;bottom:5px;width:4px;height:4px;background:currentColor;border-radius:50%}
+#pDays [aria-current=date]{box-shadow:inset 0 0 0 1px var(--green)}
+#pSort[aria-pressed=true]{background:var(--selected);color:var(--active)}
+.pTools{margin:0 0 16px}
+#pSearch,#pEditor :is(input,textarea,select){appearance:auto;-webkit-appearance:auto;font:700 16px Nunito,sans-serif;user-select:text;-webkit-user-select:text;color:var(--ink);background:var(--faint);width:100%;min-width:0;max-width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+#pSearch{flex:1}
+#pEditor input:after,#planner input:after{display:none}
+#pEditor input::placeholder,#pSearch::placeholder,#pEditor textarea::placeholder{color:var(--muted);opacity:1}
+#pAdd{height:46px;font-size:15px}
+.pRow{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:2px;padding:7px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.pCheck,.pStar{height:40px;width:40px;color:var(--muted)}
+.pCheck:empty:before{content:'';height:18px;width:18px;border-radius:50%;border:2px solid var(--muted)}
+.pCheck svg{background:var(--green);color:white;stroke-width:3;border-radius:50%;padding:2px}
+.pText{flex-direction:column;align-items:stretch;gap:2px;text-align:left;padding:5px;min-height:40px;min-width:0}
+.pText strong{font-size:17px;font-weight:850;white-space:normal;overflow-wrap:anywhere}
+.pText small,.pMemo,.pNested button{font-size:13px;color:var(--muted);font-weight:700}
+.pText .pLate,#pDelete{color:var(--late)}
+.pMemo{font-size:14px}
+.pStar[aria-pressed=true] svg,#pImportant[aria-pressed=true] svg{fill:#ffce60;color:var(--gold)}
+.isDone strong,.subDone span{color:var(--muted);text-decoration:line-through}
+.pNested{grid-column:2/-1}
+.pNested button{gap:8px;min-height:34px;text-align:left;overflow-wrap:anywhere;font-size:14px}
+#planner .pNested svg{width:16px;height:16px;stroke-width:3}
+#planner .pNested button:not(.subDone) svg{border:1.7px solid;border-radius:5px;stroke:none}
+#pCount{padding:15px 0;color:var(--muted);cursor:pointer}
+.pEmpty{display:grid;place-items:center;padding:clamp(12px,5vh,60px) 0;gap:12px;color:var(--muted)}
+.pArt{width:142px}
+#homeRows .pRow{background:none;border:0;margin:0;padding:0;min-height:40px}
+#homeRows .pText{gap:0;padding:2px}
+#homeRows strong{white-space:nowrap;font-size:15px}
+#homeRows small{font-size:12px;margin:0;line-height:1.1}
+#homeRows svg{width:19px;height:19px}
+#pEditor{width:min(94%,465px);border-radius:26px;padding:20px;max-height:90dvh;box-shadow:0 10px 80px #10281e33}
+#pEditor::backdrop{background:#12292373}
+#pEditor .pHeading{padding:0 0 15px}
+#pEditor h2{font-size:21px}
+#pFields{min-width:0;border:0;padding:0;margin:10px 0}
+#pEditor textarea{resize:vertical;display:block}
+#pEditor label{display:block;min-width:0;padding:10px 0 0;border:0}
+#pEditor label span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.pPair label{flex:1}
+#pEditor :is(input[type=date],input[type=time]){padding:7px}
+.pShortcuts{gap:4px;flex-wrap:wrap;margin-top:5px}
+.pShortcuts button{font-size:13px;border-radius:10px;color:var(--active);background:var(--selected);padding:8px}
+.pSub{margin-top:8px}
+#pEditor .pSub input{flex:1}
+#pAddSub{font-size:14px;padding-left:2px}
+.pBottom{margin:14px 0}
+#pSave{height:46px;font-size:17px;border-radius:15px}
+#pPrivacy{color:var(--muted);display:block;text-align:center}
+@media(min-width:760px){
+ .pLayout{display:grid;grid-template-columns: minmax(190px,27%) minmax(0,1fr);gap:36px}
+ #pLists{flex-direction:column;position:sticky;top:22px;max-height:85dvh;align-self:start}
+ .pTab{max-width:100%;justify-content:flex-start;padding:14px}
+ .pTop{padding:36px 0 28px}
+ .pPage .pHeading{padding-top:0}
+ #pDays button{padding:13px 0 15px}
+}
+@media(max-width:380px){
+ #pNewList{padding:0 7px;font-size:13px}
+ .pTop{gap:5px}
+ #pEditor{padding:14px}
+ #pAdd{font-size:14px;padding:0 9px}
+}
+
+@media(max-width:759px){
+ #pLists{flex-wrap:wrap;gap:6px;max-height:142px;scrollbar-width:thin}
+ .pTab{padding:8px 10px;font-size:14px;gap:5px;max-width:100%;min-height:40px}
+ .pTab:nth-child(-n+3){flex:1 0 auto}
+ #pLists .pTab svg{width:16px;height:16px}
+ .pTab small{font-size:12px}
+ .pHeading{padding-top:15px}
+}
+@media(max-width:432px){
+ #pLists .pTab:nth-child(-n+3) svg{display:none}
+ .pTab:nth-child(-n+3){padding:8px;font-size:13px}
+}
+.controls .timeRow{justify-content:center;gap:clamp(12px,4vw,24px)}
+#editTime{position:relative;line-height:1}
+#editTime svg{position:absolute;left:calc(100% + 10px);width:19px;color:var(--active)}
+#editTime:disabled{opacity:1;cursor:default;transform:none}
+#editTime:disabled svg{display:none}
+#extend{background:var(--selected);color:var(--active);border-radius:16px;min-height:42px;padding:0 14px;gap:4px;font-weight:900;white-space:nowrap}
+.controls #choices{width:94%;gap:2%}
+.controls #choices button{font-size:clamp(12px,3.45vw,15px);height:clamp(32px,4.55dvh,41px);border-radius:13px}
+.minuteDisplay{text-align:center;margin-bottom:16px;color:var(--muted)}
+#amount{font-size:44px;color:var(--ink);font-weight:900;line-height:1}
+#numPad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#numPad button{border-radius:17px;background:var(--faint);font-size:24px;font-weight:850;height:clamp(44px,7dvh,62px)}
+#numPad #acceptTime{background:var(--green);color:white}
+@media(max-height:480px){
+ .sheet:has(#keypad:not([hidden])){padding-block:12px}
+ #keypad .minuteDisplay,.sheet:has(#keypad:not([hidden])) h2{margin-bottom:6px}
+ #numPad{gap:4px}
+ #numPad button{height:39px}
+ #amount{font-size:30px}
+}
+@media(min-width:600px),(orientation:landscape){
+ body[data-mode=run] .timeRow{container-type:inline-size}
+ body[data-mode=run] #digits{font-size:min(17cqw,12dvh,84px)}
+}
+
+#gtPanel{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
+#gtName{display:flex;align-items:center;gap:7px}
+#gtName svg{height:21px;width:21px;fill:none;stroke:var(--active);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#gtPanel small{display:block;margin:6px 0;font-size:14px;line-height:1.35}
+#gtStatus:empty{display:none}
+#gtPanel #gtStatus{font-weight:850;color:var(--active)}
+#gtPanel #gtStatus.invalid{color:var(--late,#bd5349)}
+#gtPanel>div{display:flex;flex-wrap:wrap;gap:6px}
+#gtPanel button{flex:auto;background:var(--selected);color:var(--active);padding:9px 12px;border-radius:14px;min-height:43px;font-size:15px;font-weight:850}
+#gtPanel #gtOff{background:var(--paper);color:var(--muted)}
+.pRow:has(.pStar[hidden]){grid-template-columns:40px minmax(0,1fr)}
+#gtReminder{width:100%;background:var(--faint);color:var(--active);padding:10px;border-radius:14px;font-size:14px;margin-bottom:10px}
+.night #gtPanel #gtStatus.invalid{color:#ffbdac}
+
+/* Deadlines are calendar dates independent of scheduled study sessions. */
+#dlCalendar{padding:4px 10px 8px;background:var(--faint);border-radius:22px;margin-bottom:14px}
+#dlMonth{font-size:17px;text-transform:capitalize;font-weight:900}
+#dlGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+#dlGrid small{font-size:12px;color:var(--muted);margin:0 0 3px;text-transform:capitalize}
+#dlGrid button{position:relative;border-radius:13px;font-size:15px;font-weight:800;height:clamp(34px,4.7dvh,44px);padding-bottom:4px}
+#dlGrid [aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--active)}
+#dlGrid .dlMark{background:var(--selected);color:var(--active)}
+#dlGrid .dlPast{color:var(--late)}
+#dlGrid :is(.dlPast,.dlMark):after{content:"";position:absolute;bottom:4px;background:currentColor;width:5px;height:5px;border-radius:50%}
+#dlGrid button[aria-pressed=true]{background:var(--green);color:white;box-shadow:none}
+#dlFooter{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding:7px 5px 0;font-size:14px}
+#dlReset,#dlClear{background:var(--paper);color:var(--active);padding:7px 12px;font-size:14px;border-radius:12px}
+#dlClear{height:46px;background:var(--faint)}
+#deadlineField{align-items:end}
+#pEditor #deadlineField span{color:var(--active);font-weight:900}
+.dlHeading{font-size:14px;font-weight:900;margin:10px 0 4px 8px}
+.pText .dlDate{color:var(--active);font-weight:850}
+.dlHeading,.pText .dlDate.pLate{color:var(--late,#ae492b)}
+.night #homeRows{--late:#ffaf98}

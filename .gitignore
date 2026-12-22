@@ -1,0 +1,15 @@
+node_modules/
+www/
+.env*
+.cache/
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+local.properties
+.DS_Store
+*.apk
+*.aab
+*.ipa
+google.config.json
+.snapshot-*/

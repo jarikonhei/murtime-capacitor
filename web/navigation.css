@@ -1,0 +1,239 @@
+/* Bottom tabs are outside main, so pages can make the timer inert. */
+body{--bar:clamp(62px,8.6dvh,76px);--dock:calc(var(--bar) + var(--safe-bottom));--edge:0px}
+main{position:relative;overflow:hidden;max-width:none}
+#navigation{
+ position:fixed;z-index:5;bottom:0;right:0;width:var(--rail,100%);height:var(--dock);
+ background:var(--paper);border-top:2px solid var(--line);
+ padding:0 calc(2% + var(--edge)) var(--safe-bottom) 2%;
+ display:flex;align-items:center;justify-content:space-evenly;
+}
+#navigation button{
+ width:min(16.4%,62px);height:calc(var(--bar) - 16px);max-height:54px;
+ border-radius:17px;flex:none;position:relative;
+}
+#navigation button[aria-current]{
+ background:var(--selected);box-shadow:inset 0 0 0 2px #81c399,0 2px #81c399;
+}
+#navigation button svg{width:clamp(27px,7.6vw,32px);height:clamp(27px,7.6vw,32px);stroke-width:2.2}
+#navigation [data-page=home]{color:#a4542f}
+#navigation #shopButton{color:#a94e39}
+#navigation #profileButton{color:#644597}
+#navigation #plannerButton svg{color:var(--active);stroke-width:2.6}
+#navigation #stats svg{color:#287598;fill:#78cdf6;stroke-width:1.65}
+#navigation #settings svg{color:#586e82;fill:#bacdda;stroke-width:1.7}
+#navigation #settings svg use{fill-rule:evenodd}
+.night #navigation button[aria-current]{box-shadow:inset 0 0 0 2px #60ac98,0 2px #60ac98}
+.night #navigation svg{filter:brightness(1.12)}
+#navigation button:focus-visible,#taskToggle:focus-visible{outline:3px solid var(--active);outline-offset:-3px}
+@media(hover:hover){
+ #navigation button:not([aria-current]):hover{background:var(--faint)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #navigation button[aria-current] svg{animation:tabPop .26s ease-out}
+ @keyframes tabPop{50%{transform:translateY(-3px) scale(1.08)}}
+}
+
+/* Streak, deaths, coins and friends. */
+header{container-type:inline-size}
+header :is(#streakButton,#deathButton,#wallet,#friendsButton){
+ background:var(--float);height:41px;border-radius:17px;min-width:0;
+ gap:4px;padding:0 10px;font-weight:900;font-size:16px;
+ box-shadow:0 3px 0 #2549391c;color:var(--ink);white-space:nowrap;
+}
+header :is(#streakButton,#deathButton,#wallet,#friendsButton) b{font-weight:1000}
+header .brand{flex:1;min-width:0;container:logo / inline-size}
+header .brand span{font-size:min(1em,17cqw)}
+@container logo (max-width:89px){header .brand span{display:none}}
+#friendsButton svg{width:22px;height:22px;stroke:none;fill:#7959ae}
+.night #friendsButton svg{fill:#c8b1ff}
+#deathButton svg{width:22px;height:22px}
+#streakButton svg{height:24px;width:21px}
+.shopping header :is(#streakButton,#deathButton){display:none}
+@container(max-width:400px){
+ header .brand{font-size:20px;gap:4px}
+ header :is(#streakButton,#deathButton,#wallet,#friendsButton){height:38px;padding:0 6px;gap:3px;font-size:15px}
+}
+@container(max-width:336px){
+ header .brand{font-size:18px}
+ header :is(#streakButton,#deathButton,#wallet,#friendsButton){height:36px;padding:0 6px;gap:2px;font-size:14px}
+ header #shopTitle{font-size:17px}
+}
+@container(max-width:370px){
+ header #adminButton{padding-inline:6px;font-size:13px}
+}
+@container(max-width:344px){
+ .shopping header #shopTitle{display:none}
+ header #exitShop{margin-right:auto}
+}
+
+/* The handle and checklist slide together, clipped at the edge of the scene. */
+#drawerClip{
+ --handle:40px;--drawerTop:calc(var(--safe-top) + clamp(10px,2.2vh,25px) + 56px);
+ position:absolute;z-index:3;right:var(--rail,0px);top:var(--drawerTop);
+ width:min(410px,100% - var(--rail,0px));overflow:hidden;
+ pointer-events:none;padding:7px 0 15px 10px;
+}
+body:not([data-page=home]) #drawerClip{display:none}
+#taskDrawer{
+ position:relative;margin-left:var(--handle);transform:translateX(100%);
+ pointer-events:auto;touch-action:pan-y;
+}
+.tasksOpen #taskDrawer{transform:translateX(0)}
+#taskToggle{
+ position:absolute;right:100%;top:0;z-index:1;touch-action:pan-y;
+ width:var(--handle);height:62px;border-radius:20px 0 0 20px;
+ background:var(--paper);color:var(--active);box-shadow:-3px 4px 8px #172f3a21;
+}
+#taskToggle svg{width:24px;height:24px;stroke-width:3}
+#taskToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#homeTasks{
+ background:var(--paper);border-radius:0 0 0 24px;
+ max-height:min(510px,100dvh - var(--drawerTop) - var(--dock) - 30px);
+ box-shadow:0 4px 14px #1b324329;display:flex;flex-direction:column;
+ padding:7px 12px 12px 8px;--late:#ae492b;--gold:#bd6d00;
+}
+#homeTasks[inert]{visibility:hidden}
+#homeTaskBar{height:50px;border-bottom:1px solid var(--line);gap:4px;padding-bottom:5px}
+#homeList{flex:1;min-width:0;max-width:none;padding:0}
+#homeRows{min-height:0}
+#homeRows .pRow{min-height:50px;border-radius:0}
+#homeRows .pRow+.pRow{border-top:1px solid var(--line)}
+#homeRows strong{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#homeRows .pHint{min-height:58px;width:100%}
+#homeRows .pText{gap:3px}
+@media(prefers-reduced-motion:no-preference){
+ #taskDrawer{transition:transform .35s cubic-bezier(.2,.8,.24,1)}
+ #taskToggle svg{transition:transform .3s}
+ #homeTasks[inert]{transition:visibility 0s .35s}
+}
+
+/* Planner and account pages keep the same navigation. */
+#planner{position:fixed;z-index:4;height:calc(100dvh - var(--dock));overflow:auto;padding-bottom:0}
+body[data-page=planner] #navigation:before{
+ content:"";position:absolute;right:100%;top:-2px;height:100%;width:100vw;
+ background:var(--paper);border-top:2px solid var(--line);
+}
+#overlay:not(.tabPage){z-index:6}
+#overlay.tabPage{
+ inset:0 0 var(--dock) auto;width:var(--rail,100%);background:var(--paper);align-items:stretch;
+ padding:var(--safe-top) var(--edge) 0 0;
+}
+.tabPage .sheet{height:100%;max-height:none;width:min(100%,560px);border-radius:0;padding:26px 6% 28px}
+.tabPage #heading{font-size:25px;letter-spacing:-.6px}
+.tabPage #close{right:6%;height:38px;width:38px;border-radius:14px;background:var(--faint)}
+#profileHero{display:grid;place-items:center;gap:10px;padding:6px 0 22px}
+#avatar{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:var(--selected);box-shadow:0 4px var(--line)}
+#avatar svg{width:86px;stroke-linecap:round;stroke-linejoin:round}
+#profile .summary{gap:10px;margin-bottom:18px;align-items:stretch}
+#profile .summary>div{display:flex;flex-direction:column;justify-content:space-between}
+#profile strong{line-height:1.3}
+@media(prefers-reduced-motion:reduce){.tabPage .sheet{animation:none}}
+
+@media(max-width:599px) and (orientation:portrait){
+ main{padding-bottom:var(--dock);--space:calc(100dvh - var(--safe-bottom) - var(--safe-top))}
+ .panel{height:clamp(214px,calc(var(--space)*.345),303px);flex:none}
+ .panel .controls{height:100%;padding-block:3px 10px}
+ .controls #digits{font-size:clamp(46px,7.9dvh,74px)}
+ #go{height:clamp(45px,6.4dvh,55px)}
+ body[data-mode=run] #progress{min-height:0;font-size:13px}
+ body[data-mode=run] .track{height:6px;margin:0 0 4px}
+ .shopping .panel{height:clamp(264px,calc(var(--space)*.50),475px)}
+}
+@media(min-width:600px),(orientation:landscape),(pointer:fine) and (min-width:540px){
+ body{--edge:env(safe-area-inset-right)}
+ main{padding:0}
+ .panel,.shopping .panel{height:100%;padding-bottom:var(--dock);border-radius:0}
+ .panel .controls{height:clamp(245px,53dvh,460px);min-height:245px;margin:auto}
+ #navigation{padding-inline:1% calc(1% + var(--edge))}
+ @media(min-width:760px){#pLists{max-height:calc(100dvh - var(--dock) - 50px)}}
+ #drawerClip{--drawerTop:calc(var(--safe-top) + clamp(12px,4vh,45px));--handle:44px}
+ #taskToggle{height:70px}
+ header :is(#streakButton,#deathButton,#wallet,#friendsButton){background:var(--faint);box-shadow:0 3px var(--line)}
+ #homeTasks{max-height:min(560px,100dvh - var(--drawerTop) - var(--safe-bottom) - 36px)}
+ .tabPage .sheet{padding-inline:clamp(16px,2vw,32px)}
+ body[data-page=planner] #planner{padding-bottom:16px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ body{--bar:50px}
+ .panel .controls{min-height:196px;height:100%;max-height:340px}
+ #navigation button{height:39px;border-radius:13px}
+ #navigation button svg{height:25px;width:25px}
+ #drawerClip{--drawerTop:var(--safe-top);--handle:36px}
+ #taskToggle{height:52px}
+ #progress{min-height:35px;font-size:13px}
+ .track{height:6px;margin-bottom:5px}
+ #go,#planButton{height:40px;min-width:40px}
+ #store{min-height:210px}
+}
+
+/* Focus mode and current task */
+.watch #choices{display:none}
+.watch #digits,.watch[data-mode=run] #digits{font-size:clamp(38px,min(13vw,7.8dvh),66px)}
+.watch[data-mode=run] #go{background:var(--green);color:white;box-shadow:0 3px #1c5942}
+.watch #finish{font-size:13px}
+#watchInfo{padding:14px;background:var(--selected);border-radius:16px;color:var(--ink)}
+#homeRows .pRow{grid-template-columns:40px minmax(0,1fr) 38px 40px}
+#homeRows .pRow:has(.pStar[hidden]){grid-template-columns:40px minmax(0,1fr) 38px}
+.pinTask{height:38px;color:var(--muted);border-radius:12px}
+.pinTask[aria-pressed=true]{background:var(--selected);color:var(--active)}
+#working{
+ position:absolute;top:calc(clamp(10px,2.2vh,25px) + 55px);z-index:2;left:50%;
+ transform:translateX(-50%);width:max-content;max-width:calc(100% - 102px);
+ font-size:clamp(16px,4.4vw,21px);font-weight:1000;gap:7px;min-height:42px;
+ color:var(--top);text-shadow:0 1px 3px var(--paper),0 0 6px var(--paper);
+}
+#working svg{flex:none;stroke-width:2.4;filter:drop-shadow(0 0 3px var(--paper))}
+#working span{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.shopping #working{display:none}
+.recovering #working{margin-top:50px}
+@media(min-width:600px),(orientation:landscape),(pointer:fine) and (min-width:540px){
+ #working{top:calc(var(--safe-top) + clamp(8px,4vh,45px))}
+ .watch .controls #digits{font-size:min(8vw,12vh,86px)}
+}
+#friends{background:var(--faint);padding:16px;border-radius:18px;margin-bottom:16px}
+#friends button{background:var(--selected);color:var(--active);border-radius:12px;font-size:14px;font-weight:900;min-height:40px;padding:6px 10px}
+#friends #myCode{width:100%;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;margin:12px 0}
+#invite,.friendRow{display:flex;align-items:center;gap:6px}
+#friendCode{width:0;flex:1;appearance:none;user-select:text;-webkit-user-select:text;border:1px solid var(--line);padding:8px 10px;border-radius:12px;background:var(--paper);height:42px}
+#friendCode:after{display:none}
+#invite button{background:var(--green);color:white}
+.friendRow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;flex-wrap:wrap}
+.friendRow b{flex:1;overflow-wrap:anywhere}
+.friendRow small{width:100%;overflow-wrap:anywhere}
+
+/* First visit and profile cards */
+#intro{color:var(--ink);background:var(--paper);width:min(94vw,432px);max-height:calc(96dvh - var(--safe-top) - var(--safe-bottom));border:0;border-radius:28px;padding:24px;overscroll-behavior:contain;text-align:center}
+#intro::backdrop{background:#0e28366b;backdrop-filter:blur(5px)}
+#intro h2{margin:0 auto 13px;line-height:1.15;font-size:25px}
+#intro .primary{font-size:16px;line-height:1.2;margin:16px auto 9px;min-height:50px;padding:6px 14px}
+#intro button:not(.primary){color:var(--active);font-weight:900}
+#asGuest,#deferProfile{height:40px;width:100%;margin-top:5px}
+#welcomeCat svg,#profilePreview svg{width:94px;stroke-linejoin:round}
+#welcomeCat{padding:10px 0 18px}
+#profilePreview{display:grid;place-items:center;border-radius:19px;padding:8px;margin-bottom:10px}
+#profilePreview svg{width:74px}
+#profileForm label{display:grid;gap:4px;text-align:left;grid-template-columns:1fr;border:0;padding:5px 0;font-size:14px}
+#profileForm :is(input,textarea,select){font:750 16px Nunito,sans-serif;color:var(--ink);padding:9px 12px;width:100%;height:auto;border:1px solid var(--line);border-radius:13px;background:var(--faint);user-select:text;-webkit-user-select:text;resize:vertical}
+#profileForm input:after{display:none}
+#profileForm [data-text=profileColor]{text-align:left;font-size:14px;margin:8px 0}
+#colors{display:flex;gap:7px;margin-bottom:14px}
+#colors button{border-radius:14px;height:40px;flex:1;color:#214236}
+#colors button[aria-pressed=true]{outline:2px solid var(--active);outline-offset:2px}
+#colors button[aria-pressed=true]:before{content:'✓';color:#24483f;font-size:21px}
+#profileHero.identity,.identity{display:grid;text-align:center;justify-items:center;gap:6px;border-radius:24px;padding:18px 16px;color:#203f39;overflow-wrap:anywhere}
+.identity>div{display:grid;place-items:center;background:#fff9;width:90px;height:90px;border-radius:50%;box-shadow:0 3px #1232}
+.identity svg{width:76px;stroke-linejoin:round}
+.identity b{font-size:13px;border-radius:16px;background:#fffa;padding:3px 12px}
+.identity span{font-size:15px;white-space:pre-line}
+.profileLinks{display:flex;gap:9px;margin:13px 0}
+.profileLinks button,#peerBack,#friends #friendsBack{background:var(--selected);color:var(--active);font-size:14px;min-height:46px;gap:6px;border-radius:15px;flex:1;padding:6px;font-weight:900}
+.profileLinks svg,#friendsBack svg,#peerBack svg{width:21px;flex:none}
+#friends #friendsBack,#peerBack{padding-inline:12px;margin-bottom:14px}
+#profileError{margin-bottom:12px}
+#friends .friendOpen{background:none;text-align:left;flex:1;min-width:135px;gap:9px;justify-content:flex-start;color:var(--ink);padding:3px 0}
+.friendOpen>div:first-child{border-radius:50%;width:49px;height:49px;display:grid;place-items:center;flex:none}
+#friends .friendOpen svg{height:36px;width:40px;stroke:none}
+.friendOpen>div:last-child{min-width:0}
+.friendOpen small{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#peerActivity{color:var(--active);font-weight:850;overflow-wrap:anywhere}
+#friendProfile .summary>div{background:var(--selected)}

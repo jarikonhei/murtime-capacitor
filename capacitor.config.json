@@ -1,0 +1,7 @@
+{
+  "appId":"io.github.jarikonhei.murtime",
+  "appName":"Murtime",
+  "webDir":"www",
+  "ios":{"contentInset":"never"},
+  "plugins":{"SocialLogin":{"providers":{"google":true,"facebook":false,"apple":false,"twitter":false}}}
+}
