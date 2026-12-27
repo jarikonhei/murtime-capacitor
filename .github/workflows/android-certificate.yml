@@ -1,0 +1,19 @@
+name: Verify published Android certificate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-certificate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certificate:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.2.0 --repo "$GITHUB_REPOSITORY" -p Murtime-1.2.0.apk
+      - run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs Murtime-1.2.0.apk
+          "$tools/aapt" dump badging Murtime-1.2.0.apk | grep '^package:'
