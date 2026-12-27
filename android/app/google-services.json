@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "1003029615491",
+    "project_id": "murtime-3f313",
+    "storage_bucket": "murtime-3f313.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1003029615491:android:5e50ce961f23ddb13d9cb6",
+        "android_client_info": {
+          "package_name": "io.github.jarikonhei.murtime"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1003029615491-9mdjmvb8ggo9o4sqadh01ad968d9ob6d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.jarikonhei.murtime",
+            "certificate_hash": "3a5ab834a40280f3cb33b924370e5dc9b417a8f7"
+          }
+        },
+        {
+          "client_id": "1003029615491-gm00l1kirpr7ltcvuujjrt1sio3vgu5i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-9b9E5LffTf1lXr5FHEPW_qKlCYYKP4s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1003029615491-gm00l1kirpr7ltcvuujjrt1sio3vgu5i.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1003029615491-6hdves718jcfd0jp7ftf0ekmf85bff97.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "io.github.jarikonhei.murtime"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
