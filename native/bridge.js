@@ -1,3 +1,4 @@
+import './alerts.js';
 import {v4 as uuid} from 'uuid';
 import {sha256} from '@noble/hashes/sha2';
 import {Capacitor} from '@capacitor/core';

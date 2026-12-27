@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/streak_back" android:gravity="center" android:orientation="vertical">
+<TextView android:id="@+id/days" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔥 0" android:textStyle="bold" android:textSize="22sp" android:textColor="#FFF0C4"/>
+<TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Murtime" android:textSize="12sp" android:textColor="#BAF2CB"/>
+</LinearLayout>

@@ -20,6 +20,15 @@ if (!html.includes(firstScript)) throw Error('Check the native bridge entry poin
 rmSync('www',{recursive:true,force:true});
 cpSync('web','www',{recursive:true,filter:p=>!/[\\/](tests|sw\.js)$/.test(p)});
 writeFileSync('www/index.html',html.replace(firstScript,'<script src="native.js"></script>\n'+firstScript));
+// Keep the shared web snapshot untouched. Fail builds if integration points move.
+function hook(file,marker,code){
+ const path='www/'+file, source=read(path);
+ if(source.split(marker).length!==2)throw Error('Check notification hook: '+file);
+ writeFileSync(path,source.replace(marker,marker+'\n '+code));
+}
+hook('app.js',"$('streakValue').textContent=current;",'window.studyAlerts?.streak(current,current?key(done?today:dateAt(today,-1)):"");');
+hook('cloud.js','async function attach(user,retry=false){','window.studyAlerts?.account(user);');
+hook('together.js','if(incoming.length){','window.studyAlerts?.invite(incoming[0].duo);');
 await build({
   entryPoints:['native/bridge.js'],outfile:'www/native.js',bundle:true,format:'iife',platform:'browser',
   minify:true,target:['safari15','chrome90'],legalComments:'external',

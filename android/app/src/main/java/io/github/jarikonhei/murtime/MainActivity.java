@@ -8,6 +8,12 @@ import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
 import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 
 public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
+    @Override public void onCreate(android.os.Bundle state) {
+        registerPlugin(StudyAlerts.class);
+        super.onCreate(state);
+        StreakWidget.refresh(this);
+    }
+
     @Override
     public void IHaveModifiedTheMainActivityForTheUseWithSocialLoginPlugin() {}
 
