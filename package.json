@@ -30,6 +30,7 @@
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios",
     "apk": "npm run sync:pinned && cd android && ./gradlew assembleDebug",
-    "publish:both": "node tools/publish.mjs"
+    "publish:both": "node tools/publish.mjs",
+    "aab": "npm run sync:pinned && cd android && ./gradlew bundleRelease"
   }
 }

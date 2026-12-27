@@ -1,14 +1,31 @@
 apply plugin: 'com.android.application'
 
+def upload = ['STORE_FILE','STORE_PASSWORD','KEY_ALIAS','KEY_PASSWORD'].collectEntries {
+    [(it): System.getenv("MURTIME_" + it)]
+}
+if (upload.values().any() && !upload.values().every()) {
+    throw new GradleException("Incomplete Murtime upload signing configuration")
+}
+
 android {
+    signingConfigs {
+        if (upload.STORE_FILE) {
+            playUpload {
+                storeFile file(upload.STORE_FILE)
+                storePassword upload.STORE_PASSWORD
+                keyAlias upload.KEY_ALIAS
+                keyPassword upload.KEY_PASSWORD
+            }
+        }
+    }
     namespace = "io.github.jarikonhei.murtime"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "io.github.jarikonhei.murtime"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0.1"
+        versionCode 3
+        versionName "1.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,6 +35,7 @@ android {
     }
     buildTypes {
         release {
+            if (upload.STORE_FILE) signingConfig signingConfigs.playUpload
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
