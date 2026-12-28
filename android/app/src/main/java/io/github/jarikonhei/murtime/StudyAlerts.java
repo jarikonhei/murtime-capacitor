@@ -19,6 +19,39 @@ public class StudyAlerts extends Plugin {
         StreakWidget.refresh(getContext());
         call.resolve();
     }
+    // Android renders the chronometer itself, including on the lock screen.
+    // No wake loop or per-second background requests are needed.
+    @PluginMethod public void timer(PluginCall call){
+        Context c=getContext();
+        NotificationManager manager=c.getSystemService(NotificationManager.class);
+        boolean watch=call.getBoolean("watch",false);
+        long now=System.currentTimeMillis();
+        long target=call.getLong(watch?"start":"end",0L);
+        if(!call.getBoolean("active",false)||!prefs().getBoolean("enabled",false)
+                ||target<=0||(!watch&&target<=now)){
+            manager.cancel(3);
+            call.resolve();
+            return;
+        }
+        String title=watch?StreakWidget.tr(c,"Секундомер","Stopwatch","Cronómetro"):
+                StreakWidget.tr(c,"Фокусировка","Focus session","Concentración");
+        if(Build.VERSION.SDK_INT>=26){
+            manager.createNotificationChannel(new NotificationChannel("studyClock",
+                StreakWidget.tr(c,"Таймер занятия","Study timer","Temporizador"),NotificationManager.IMPORTANCE_LOW));
+        }
+        NotificationCompat.Builder notification=new NotificationCompat.Builder(c,"studyClock")
+            .setSmallIcon(R.drawable.ic_study)
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.getResources(),R.drawable.study_cat))
+            .setContentTitle(title).setContentText("Murtime")
+            .setContentIntent(StreakWidget.open(c)).setOnlyAlertOnce(true)
+            .setOngoing(true).setSilent(true).setWhen(target).setShowWhen(true)
+            .setUsesChronometer(true).setChronometerCountDown(!watch)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS);
+        if(!watch)notification.setTimeoutAfter(target-now);
+        try{NotificationManagerCompat.from(c).notify(3,notification.build());}
+        catch(SecurityException ignored){}
+        call.resolve();
+    }
     @PluginMethod public void invitation(PluginCall call){
         StreakWidget.invite(getContext(),call.getString("id"),call.getLong("end",0L));
         call.resolve();

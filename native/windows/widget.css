@@ -1,0 +1,11 @@
+html,body{background:transparent!important;overflow:hidden;margin:0;height:100%}
+#land{height:185px;bottom:79px;pointer-events:none;overflow:visible;z-index:2}
+#vista,#flowers,#rug,#butterfly,#book{display:none!important}
+#clock,#dismiss{position:absolute;background:#19233e;color:#eef3ff;padding:0;border:0;box-shadow:none;display:grid;place-items:center;cursor:pointer}
+#clock{bottom:4px;left:30px;width:116px;height:110px;border-radius:28px;box-shadow:0 2px 5px #12172845}
+#clock svg{width:93px;height:93px;fill:none;stroke:#3d4d69;stroke-width:6px;position:absolute}
+#arc{stroke:#76e3bd;stroke-linecap:round;stroke-dasharray:0 100}
+#digits{font:1000 17px Nunito,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.7px}
+#dismiss{bottom:92px;right:17px;border-radius:50%;width:24px;height:24px;font:700 19px/1 Nunito,sans-serif;background:#364865;z-index:3}
+#dismiss:hover{background:#a14253}
+#clock:hover{background:#233455}

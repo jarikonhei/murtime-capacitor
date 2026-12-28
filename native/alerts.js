@@ -2,6 +2,7 @@ import {Capacitor,registerPlugin} from '@capacitor/core';
 import {getFunctions,httpsCallable} from 'firebase/functions';
 if(Capacitor.getPlatform()==='android'){
  const alerts=registerPlugin('StudyAlerts');
+ let clock=null;
  let user,version=0,previous='';
  const input=document.createElement('input'),title=document.createElement('span'),info=document.createElement('small');
  input.type='checkbox';
@@ -16,6 +17,7 @@ if(Capacitor.getPlatform()==='android'){
    const result=await alerts[change?'configure':'state']({enabled:input.checked,uid});
    if(n!==version)return;
    input.checked=result.enabled;
+   if(clock)alerts.timer(clock).catch(()=>{});
    if(!result.enabled){
     if(change&&input.dataset.wanted==='true')info.textContent=tr('Разрешите уведомления в Android','Allow notifications in Android settings','Permite notificaciones en Android');
     return;
@@ -28,6 +30,10 @@ if(Capacitor.getPlatform()==='android'){
   }
  }
  window.studyAlerts={
+  timer({active,watch,start,end,lang}){
+   clock={active,watch,start,end,lang};
+   alerts.timer(clock).catch(()=>{});
+  },
   account(u){user=u;refresh()},
   invite(d){alerts.invitation({id:d.id,end:d.at.toMillis()+120000}).catch(()=>{})},
   streak(days,last){
