@@ -66,7 +66,6 @@ widget.onState(data=>{
  const [y,w]=hatFit[hat]||[0,1];
  get('wornHat').setAttribute('transform','translate(210 '+y+') scale('+w+' 1) translate(-210 0)');
  get('wornHat').setAttribute('href',hat==='bare'?'':'#'+hat);
- get('wornSuit').setAttribute('href',suit==='classic'?'':'#'+suit);
  get('collar').style.display=suit==='classic'?'':'none';
  pose='';
  draw();
