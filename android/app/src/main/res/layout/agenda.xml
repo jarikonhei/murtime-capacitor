@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/agendaCard" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:paddingVertical="8dp" android:background="@drawable/streak_back">
+ <TextView android:id="@+id/agendaTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textSize="16sp" android:textColor="#9AEDD1" android:text="Murtime" android:paddingBottom="4dp"/>
+<TextView android:id="@+id/taskOne" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" android:textColor="#ffffff" android:paddingVertical="2dp"/>
+<TextView android:id="@+id/taskTwo" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" android:textColor="#ffffff" android:paddingVertical="2dp"/>
+<TextView android:id="@+id/taskThree" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" android:textColor="#ffffff" android:paddingVertical="2dp"/>
+</LinearLayout>

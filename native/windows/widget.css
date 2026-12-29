@@ -9,3 +9,7 @@ html,body{background:transparent!important;overflow:hidden;margin:0;height:100%}
 #dismiss{bottom:92px;right:17px;border-radius:50%;width:24px;height:24px;font:700 19px/1 Nunito,sans-serif;background:#364865;z-index:3}
 #dismiss:hover{background:#a14253}
 #clock:hover{background:#233455}
+
+body{touch-action:none;cursor:grab}
+body:active,#clock:active{cursor:grabbing}
+#land{bottom:79px}

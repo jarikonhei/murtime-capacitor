@@ -17,7 +17,7 @@ Section
  CreateShortcut "$SMPROGRAMS\Murtime.lnk" "$INSTDIR\Murtime.exe" "" "$INSTDIR\Murtime.ico"
  CreateShortcut "$DESKTOP\Murtime.lnk" "$INSTDIR\Murtime.exe" "" "$INSTDIR\Murtime.ico"
  WriteRegStr HKCU "${ENTRY}" "DisplayName" "Murtime"
- WriteRegStr HKCU "${ENTRY}" "DisplayVersion" "1.3.2"
+ WriteRegStr HKCU "${ENTRY}" "DisplayVersion" "1.4.0"
  WriteRegStr HKCU "${ENTRY}" "DisplayIcon" "$INSTDIR\Murtime.ico"
  WriteRegStr HKCU "${ENTRY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

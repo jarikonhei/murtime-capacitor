@@ -13,7 +13,7 @@ const page=read(join(web,'index.html'));
 const land=page.match(/<svg id="land"[\s\S]+?<\/svg>\s*<\/div>\s*<div id="homeTools">/)[0].split('</div>')[0];
 const paw=page.match(/<symbol id="paw"[\s\S]+?<\/symbol>/)[0];
 writeFileSync(join(app,'widget.html'),read(join(here,'widget.html')).replace('<!--cat-->',()=>'<svg width="0" height="0">'+paw+'</svg>'+land));
-writeFileSync(join(app,'package.json'),JSON.stringify({name:'murtime',productName:'Murtime',version:'1.3.2',main:'main.cjs'}));
+writeFileSync(join(app,'package.json'),JSON.stringify({name:'murtime',productName:'Murtime',version:'1.4.0',main:'main.cjs'}));
 const cleanup=[];
 function list(folder){
  for(const f of readdirSync(join(dest,folder),{withFileTypes:true})){

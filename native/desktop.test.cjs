@@ -17,6 +17,7 @@ test('minimize, dismiss and restore never send a stop command or expose profile 
   loadURL(){return Promise.resolve()}
   loadFile(){}
   getBounds(){return {}}
+  setPosition(x,y){this.position=[x,y]}
   showInactive(){this.shown=true}
   destroy(){this.emit('closed');this.destroyed=true}
   restore(){this.emit('restore')}
@@ -24,7 +25,7 @@ test('minimize, dismiss and restore never send a stop command or expose profile 
   removeMenu(){}
  }
  const electron={app,ipcMain,BrowserWindow:Window,session:{defaultSession:{setPermissionRequestHandler(){}}},
-  screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1920,height:1000}})}};
+  screen:{getCursorScreenPoint:()=>({x:-10,y:780}),getDisplayNearestPoint:()=>({workArea:{x:-1280,y:0,width:1280,height:800}}),getDisplayMatching:()=>({workArea:{x:0,y:0,width:1920,height:1000}})}};
  vm.runInNewContext(readFileSync(__dirname+'/windows/main.cjs','utf8'),{__dirname,require:id=>id==='electron'?electron:require(id)});
  await new Promise(r=>setImmediate(r));
  const [main]=windows;
@@ -34,6 +35,11 @@ test('minimize, dismiss and restore never send a stop command or expose profile 
  const mini=windows[1];
  mini.emit('ready-to-show');
  assert.ok(mini.shown&&mini.options.alwaysOnTop);
+ const move=(sender,action)=>ipcMain.emit('move-widget',{sender},action,40,65);
+ move(main.webContents,'start');move(mini.webContents,'move');
+ assert.equal(mini.position,undefined);
+ move(mini.webContents,'start');move(mini.webContents,'move');move(mini.webContents,'end');
+ assert.deepEqual(mini.position,[-176,568]);
  assert.equal(mini.last.data.email,undefined);
  assert.equal(mini.last.data.skin,'snow');
  ipcMain.emit('dismiss',{sender:mini.webContents});
@@ -42,6 +48,8 @@ test('minimize, dismiss and restore never send a stop command or expose profile 
  const second=windows[2];
  second.emit('ready-to-show');
  assert.equal(second.last.data.start,123);
+ assert.equal(second.options.x,-176);
+ assert.equal(second.options.y,568);
  ipcMain.emit('restore',{sender:second.webContents});
  assert.ok(second.destroyed&&main.focused);
 });

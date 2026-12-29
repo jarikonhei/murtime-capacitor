@@ -36,6 +36,7 @@ public class StreakWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.status,done?tr(c,"Сегодня ✓","Today ✓","Hoy ✓"):tr(c,"Пора учиться","Study now","A estudiar"));
         v.setOnClickPendingIntent(R.id.card,open(c));
         AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c,StreakWidget.class),v);
+        AgendaWidget.refresh(c);
         if(done)c.getSystemService(NotificationManager.class).cancel(1);
         AlarmManager am=c.getSystemService(AlarmManager.class);
         PendingIntent alarm=PendingIntent.getBroadcast(c,2,new Intent(c,StreakWidget.class)
@@ -46,36 +47,38 @@ public class StreakWidget extends AppWidgetProvider {
         a.set(Calendar.MINUTE,0);
         a.set(Calendar.SECOND,0);
         a.set(Calendar.MILLISECOND,0);
-        if(a.getTimeInMillis()<=System.currentTimeMillis())a.add(Calendar.DATE,1);
+        if(a.getTimeInMillis()<=System.currentTimeMillis()){
+            if(!done&&!day(0).equals(p.getString("sent",""))&&Calendar.getInstance().get(Calendar.HOUR_OF_DAY)<22){
+                if(send(c,1,tr(c,"Давай позанимаемся хотя бы 5 минут?","Ready for five minutes of study?","¿Estudiamos cinco minutos?"),14400000L))
+                    p.edit().putString("sent",day(0)).apply();
+            }
+            a.add(Calendar.DATE,1);
+        }
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,a.getTimeInMillis(),alarm);
     }
     @Override public void onReceive(Context c,Intent i){
         super.onReceive(c,i);
-        SharedPreferences p=prefs(c);
-        if("murtime.daily".equals(i.getAction()) && !day(0).equals(p.getString("sent",""))
-            && !day(0).equals(p.getString("last","")) && Calendar.getInstance().get(Calendar.HOUR_OF_DAY)>=18){
-            send(c,1,tr(c,"Давай позанимаемся хотя бы 5 минут?","Ready for five minutes of study?","¿Estudiamos cinco minutos?"),14400000L);
-            p.edit().putString("sent",day(0)).apply();
-        }
         refresh(c);
     }
-    static void send(Context c,int id,String body,long ttl){
-        if(!prefs(c).getBoolean("enabled",false)||ttl<=0)return;
+    static boolean send(Context c,int id,String body,long ttl){
+        if(!prefs(c).getBoolean("enabled",false)||ttl<=0||!NotificationManagerCompat.from(c).areNotificationsEnabled())return false;
         String channel=id==1?"daily":"together";
         if(Build.VERSION.SDK_INT>=26)c.getSystemService(NotificationManager.class).createNotificationChannel(
             new NotificationChannel(channel,id==1?tr(c,"Напоминания","Reminders","Recordatorios"):
                 tr(c,"Приглашения","Invitations","Invitaciones"),id==1?3:4));
+        if(Build.VERSION.SDK_INT>=26&&c.getSystemService(NotificationManager.class).getNotificationChannel(channel).getImportance()==0)return false;
         try{
             NotificationManagerCompat.from(c).notify(id,new NotificationCompat.Builder(c,channel)
                 .setSmallIcon(R.drawable.ic_study).setContentTitle("Murtime").setContentText(body)
                 .setContentIntent(open(c)).setAutoCancel(true).setTimeoutAfter(ttl)
                 .setPriority(id==1?0:1).build());
-        }catch(SecurityException ignored){}
+            return true;
+        }catch(SecurityException ignored){return false;}
     }
     static synchronized void invite(Context c,String id,long end){
         SharedPreferences p=prefs(c);
         if(id==null||id.equals(p.getString("invite",""))||end<=System.currentTimeMillis())return;
-        p.edit().putString("invite",id).apply();
-        send(c,2,tr(c,"Друг приглашает учиться вместе!","A friend invited you to study!","¡Te invitan a estudiar!"),end-System.currentTimeMillis());
+        boolean friend=id.startsWith("friend-");
+        if(send(c,friend?4:2,friend?tr(c,"Заявка в друзья","New friend request","Solicitud de amistad"):tr(c,"Друг приглашает учиться вместе!","A friend invited you to study!","¡Te invitan a estudiar!"),end-System.currentTimeMillis()))p.edit().putString("invite",id).apply();
     }
 }

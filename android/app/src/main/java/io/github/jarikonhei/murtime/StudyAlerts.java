@@ -13,6 +13,32 @@ import com.google.firebase.messaging.FirebaseMessaging;
 @CapacitorPlugin(name="StudyAlerts",permissions={@Permission(alias="alerts",strings={"android.permission.POST_NOTIFICATIONS"})})
 public class StudyAlerts extends Plugin {
     private SharedPreferences prefs(){return StreakWidget.prefs(getContext());}
+    @PluginMethod public void agenda(PluginCall call){
+        prefs().edit().putString("today",call.getString("today","[]"))
+            .putString("deadlines",call.getString("deadlines","[]")).apply();
+        AgendaWidget.refresh(getContext());
+        call.resolve();
+    }
+    @PluginMethod public void route(PluginCall call){
+        JSObject result=new JSObject();
+        result.put("page",prefs().getString("route",""));
+        prefs().edit().remove("route").apply();
+        call.resolve(result);
+    }
+    @PluginMethod public void test(PluginCall call){
+        JSObject result=new JSObject();
+        result.put("ok",StreakWidget.send(getContext(),4,StreakWidget.tr(getContext(),
+            "Уведомления работают!","Notifications enabled!","¡Notificaciones activadas!"),30000));
+        call.resolve(result);
+    }
+    @PluginMethod public void settings(PluginCall call){
+        Intent i=new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getContext().getPackageName());
+        if(Build.VERSION.SDK_INT<26 || i.resolveActivity(getContext().getPackageManager())==null)
+            i=new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+getContext().getPackageName()));
+        getActivity().startActivity(i);
+        call.resolve();
+    }
     @PluginMethod public void update(PluginCall call){
         prefs().edit().putString("lang",call.getString("lang","en"))
             .putString("last",call.getString("last","")).putInt("days",call.getInt("days",0)).apply();
@@ -71,7 +97,10 @@ public class StudyAlerts extends Plugin {
     @PluginMethod public void state(PluginCall call){
         JSObject result=new JSObject();
         String uid=call.getString("uid","");
-        if(!uid.equals(prefs().getString("uid","")))getContext().getSystemService(NotificationManager.class).cancel(2);
+        if(!uid.equals(prefs().getString("uid",""))){
+            getContext().getSystemService(NotificationManager.class).cancel(2);
+            getContext().getSystemService(NotificationManager.class).cancel(4);
+        }
         prefs().edit().putString("uid",uid).apply();
         boolean on=prefs().getBoolean("enabled",false)&&NotificationManagerCompat.from(getContext()).areNotificationsEnabled();
         result.put("enabled",on);

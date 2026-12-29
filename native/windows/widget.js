@@ -1,7 +1,29 @@
 const get=id=>document.getElementById(id);
-get('clock').onclick=()=>widget.restore();
+let drag=null,moved=false;
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('#dismiss')||!e.isPrimary||e.button!==0)return;
+ moved=false;
+ drag={id:e.pointerId,x:e.screenX,y:e.screenY};
+ document.body.setPointerCapture(e.pointerId);
+ widget.move('start',e.clientX,e.clientY);
+});
+document.addEventListener('pointermove',e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(Math.hypot(e.screenX-drag.x,e.screenY-drag.y)>4)moved=true;
+ if(moved)widget.move('move');
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+ document.addEventListener(event,e=>{
+  if(drag?.id!==e.pointerId)return;
+  drag=null;widget.move('end');
+  if(!moved&&event==='pointerup')widget.restore();
+ });
+}
+get('clock').onclick=e=>{if(!e.detail)widget.restore()};
 get('dismiss').onclick=()=>widget.dismiss();
-let state={},pose='';
+let state={},pose='',walkUntil=0;
+const nextWalk=()=>Date.now()+25000+Math.random()*50000;
+let walkAt=nextWalk();
 function draw(){
  const {start,end,watch,active,dead}=state;
  const now=Date.now(), running=active&&(watch||end>now);
@@ -11,13 +33,18 @@ function draw(){
  // Each stopwatch lap represents one coin.
  const ratio=running?(watch?(ms%7200000)/7200000:1-ms/Math.max(1,end-start)):0;
  get('arc').style.strokeDasharray=Math.max(0,Math.min(100,ratio*100))+' 100';
- const next=dead?'dead':running?'walk':'sleep';
+ if(!running||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  walkAt=nextWalk();walkUntil=0;
+ }else if(now>=walkAt){
+  walkUntil=now+6400;walkAt=nextWalk();
+ }
+ const next=dead?'dead':running?(now<walkUntil?'walk':'sit'):'sleep';
  if(next===pose)return;
  pose=next;
  profileMotion.stop();
  kittenMotion.stop();
  delete get('pet').dataset.act;
- document.body.dataset.mode=dead?'dead':'idle';
+ document.body.dataset.mode=dead?'dead':'run';
  if(next==='walk')profileMotion.show(true);
  if(next==='sleep'){
   get('pet').dataset.act='relax';

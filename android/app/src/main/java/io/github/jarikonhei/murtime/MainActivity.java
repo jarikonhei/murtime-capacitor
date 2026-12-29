@@ -12,6 +12,20 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         registerPlugin(StudyAlerts.class);
         super.onCreate(state);
         StreakWidget.refresh(this);
+        route(getIntent());
+    }
+    private void route(Intent intent){
+        if(intent==null)return;
+        String action=intent.getAction();
+        if("murtime.deadlines".equals(action)||"murtime.today".equals(action)){
+            StreakWidget.prefs(this).edit().putString("route",action.substring(8)).apply();
+            intent.setAction(Intent.ACTION_MAIN);
+        }
+    }
+    @Override protected void onNewIntent(Intent intent){
+        route(intent);
+        super.onNewIntent(intent);
+        getBridge().triggerWindowJSEvent("murtimeWidget");
     }
 
     @Override

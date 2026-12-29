@@ -46,6 +46,20 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/streak_widget"/>
         </receiver>
+        <receiver android:name=".AgendaWidget" android:exported="false" android:label="Murtime · Сегодня">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/agenda_widget"/>
+        </receiver>
+        <receiver android:name=".AgendaWidget$Deadlines" android:exported="false" android:label="Murtime · Дедлайны">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/agenda_widget"/>
+        </receiver>
         <service android:name=".StudyMessages" android:exported="false">
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
         </service>

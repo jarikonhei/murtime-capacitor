@@ -4,7 +4,24 @@ const home = 'https://jarikonhei.github.io/murtime/';
 const auth = ['https://murtime-3f313.firebaseapp.com/', 'https://accounts.google.com/'];
 let main, mini, clock = {active:false};
 const prefs = {sandbox:true, contextIsolation:true, nodeIntegration:false, backgroundThrottling:false};
+let anchor,position;
+function fit(point,area){
+ return {x:Math.round(Math.max(area.x,Math.min(point.x,area.x+area.width-176))),
+  y:Math.round(Math.max(area.y,Math.min(point.y,area.y+area.height-232)))};
+}
+ipcMain.on('move-widget',(e,action,x,y)=>{
+ if(!mini||e.sender!==mini.webContents)return;
+ if(action==='start'&&Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&y>=0&&x<=176&&y<=232){
+  anchor={x,y};return;
+ }
+ if(action==='end'){anchor=null;return}
+ if(!anchor||action!=='move')return;
+ const cursor=screen.getCursorScreenPoint();
+ position=fit({x:cursor.x-anchor.x,y:cursor.y-anchor.y},screen.getDisplayNearestPoint(cursor).workArea);
+ mini.setPosition(position.x,position.y);
+});
 function dismiss(){
+ anchor=null;
  const old = mini;
  mini = null;
  old?.destroy();
@@ -17,8 +34,9 @@ function restore(){
 function minimized(){
  if (mini) return;
  const {x,y,width,height} = screen.getDisplayMatching(main.getBounds()).workArea;
+ const origin=position?fit(position,screen.getDisplayNearestPoint(position).workArea):{x:x+width-186,y:y+height-240};
  const w = mini = new BrowserWindow({
-  width:176, height:232, x:x+width-186, y:y+height-240,
+  width:176, height:232, ...origin,
   frame:false, transparent:true, alwaysOnTop:true, skipTaskbar:true,
   resizable:false, show:false, webPreferences:{...prefs,preload:path.join(__dirname,'mini.cjs')}
  });
