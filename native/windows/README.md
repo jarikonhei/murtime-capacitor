@@ -14,7 +14,7 @@ unzip -q electron-v42.1.0-win32-x64.zip -d "$BUILD/dist"
 mv "$BUILD/dist/electron.exe" "$BUILD/dist/Murtime.exe"
 convert ../../web/icon-512.png -define icon:auto-resize=256,128,64,48,32,16 "$BUILD/dist/Murtime.ico"
 node stage.mjs "$BUILD/dist"
-makensis -DDIST="$BUILD/dist" -DOUTPUT="$BUILD/Murtime-Setup-1.4.0.exe" installer.nsi
+makensis -DDIST="$BUILD/dist" -DOUTPUT="$BUILD/Murtime-Setup-1.4.1.exe" installer.nsi
 ```
 
 This produces an unsigned per-user installer. Verify the app on Windows and sign release builds before distribution.
